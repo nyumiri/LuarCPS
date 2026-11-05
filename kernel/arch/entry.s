@@ -1,0 +1,31 @@
+section .text
+global _start
+
+extern _bss_begin, _bss_end
+extern kern_main
+
+_start:
+    ; Init Stack & Store Multiboot Args
+    lea         esp, [_stack_begin]
+    push        eax
+    push        ebx
+
+    ; Clear BSS
+    mov         edi, _bss_begin
+    mov         ecx, _bss_end
+    sub         ecx, edi
+    xor         eax, eax
+    cld
+    rep stosb
+
+    call        kern_main
+_loop:
+    hlt
+    jmp         _loop
+
+section .bss
+align 16
+
+_stack_end:
+    resb        16384
+_stack_begin:
