@@ -1,10 +1,7 @@
-#include <stdint.h>
+#include <driver/serial.h>
 
-void kern_main(uint32_t mbtMagic, void* mbtInfo) {
-    (void) mbtMagic;
-    (void) mbtInfo;
+void kern_main(unsigned int mbtMagic, void *mbtInfo) {
+    (void) mbtMagic; (void) mbtInfo;
 
-    uint16_t *vga = (uint16_t*) 0xB8000;
-    vga[0] = 0x2F4F;
-    vga[1] = 0x2F4B;
+    cps_serialDrv_puts(0x3F8, "Hello From COM1\n");
 }

@@ -2,25 +2,35 @@
 export CC := clang
 export AS := nasm
 export LD := ld.lld
+QEMU := qemu-system-i386
 
 export C_FLAGS := \
 	--target=i386-none-elf \
+	-g \
 	-ffreestanding \
 	-nostdlib \
-	-nostdlibinc
+	-nostdlibinc \
+	-MMD \
+	-MP \
+	-Wall \
+	-Wextra
 
 export ASM_FLAGS := \
-	-f elf32
+	-f elf32 \
+	-g \
+	-F dwarf
 
 export LD_FLAGS := \
 	-m elf_i386 \
+	-g \
 	-nostdlib
 
 # Directories
 ROOT_DIR := $(patsubst %/, %, $(dir $(abspath $(MAKEFILE_LIST))))/build
-
 export OBJ_DIR := $(ROOT_DIR)/obj
-export OUT_DIR := $(ROOT_DIR)/out
+
+ROUT_DIR := out
+export OUT_DIR := $(ROOT_DIR)/$(ROUT_DIR)
 
 # Targets
 .PHONY: clean kernel all clear run
@@ -28,7 +38,17 @@ export OUT_DIR := $(ROOT_DIR)/out
 all: kernel
 
 run: all
-	qemu-system-i386 -kernel $(OUT_DIR)/kernel.elf
+	qemu-system-i386 -kernel $(OUT_DIR)/kernel.elf -serial stdio
+
+debug: all
+	-@killall -q $(QEMU) || true
+	$(QEMU) -kernel $(OUT_DIR)/kernel.elf -serial file:build/$(ROUT_DIR)/kern.log -s -S & \
+	QEMU_PID = $$! ; \
+	lldb $(OUT_DIR)/kernel.elf \
+		-o "gdb-remote 1234" \
+		-o "breakpoint set -n _start" \
+		-o "continue" ; \
+	kill $$QEMU_PID 2>/dev/null || true
 
 clean:
 	@rm -rf $(OBJ_DIR)

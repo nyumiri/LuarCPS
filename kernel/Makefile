@@ -1,13 +1,17 @@
 # Sources
-KERN_C_SRCS := $(wildcard *.c)
+KERN_C_SRCS := \
+	$(wildcard *.c) \
+	$(wildcard driver/*.c)
 
 KERN_ASM_SRCS := \
-	$(wildcard arch/*.s) \
+	$(wildcard arch/i386/*.s) \
 	$(wildcard boot/*.s)
 
 KERN_OBJS := \
 	$(patsubst %.c, $(OBJ_DIR)/kernel/%.o, $(KERN_C_SRCS)) \
 	$(patsubst %.s, $(OBJ_DIR)/kernel/%.o, $(KERN_ASM_SRCS))
+
+-include $(DEPS)
 
 # Targets
 .PHONY: kern_build
