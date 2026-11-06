@@ -5,10 +5,8 @@ extern _bss_begin, _bss_end
 extern kern_main
 
 _start:
-    ; Init Stack & Store Multiboot Args
-    lea         esp, [_stack_begin]
-    push        eax
-    push        ebx
+    ; Store MBT Magic Number
+    mov         esi, eax
 
     ; Clear BSS
     mov         edi, _bss_begin
@@ -17,8 +15,13 @@ _start:
     xor         eax, eax
     cld
     rep stosb
-
+    
+    ; Init Stack & Call Kernel Main
+    lea         esp, [_stack_begin]
+    push        ebx
+    push        esi
     call        kern_main
+
 _loop:
     hlt
     jmp         _loop
