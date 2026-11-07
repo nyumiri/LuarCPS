@@ -24,6 +24,7 @@ SECTIONS
     {
         *(.data .data*);
     }
+    
     .bss : ALIGN(4K)
     {
         _bss_begin = .;

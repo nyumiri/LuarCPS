@@ -1,9 +1,24 @@
 {
     "configurations": [
         {
-            "name": "Linux",
+            "name": "CPS-i386",
             "includePath": [
                 "${workspaceFolder}/kernel/inc"
+            ],
+            
+            "defines": [
+                "__i386__"
+            ],
+            
+            "compilerPath": "/usr/bin/clang",
+            "cStandard": "c11",
+            "intelliSenseMode": "linux-clang-x86",
+            "compilerArgs": [
+                "--target=i386-none-elf", 
+                "-ffreestanding",
+                "-nostdlib", "-nostdlibinc",
+                "-MMD", "-MP",
+                "-Wall", "-Wextra"
             ]
         }
     ],

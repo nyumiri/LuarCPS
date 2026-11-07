@@ -18,6 +18,7 @@ int cps_serialDrv_init(uint16_t port) {
     if (cps_in(port) != 0xAE) return -1;
 
     cps_out(port + 4, 0x0F);
+
     return 0;
 }
 

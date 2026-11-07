@@ -1,7 +1,8 @@
 # Sources
 KERN_C_SRCS := \
 	$(wildcard *.c) \
-	$(wildcard driver/*.c)
+	$(wildcard driver/*.c) \
+	$(wildcard core/*.c)
 
 KERN_ASM_SRCS := \
 	$(wildcard arch/i386/*.s) \
