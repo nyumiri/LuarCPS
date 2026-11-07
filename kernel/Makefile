@@ -1,8 +1,8 @@
 # Sources
 KERN_C_SRCS := \
 	$(wildcard *.c) \
+	$(wildcard arch/i386/*.c) \
 	$(wildcard driver/*.c) \
-	$(wildcard core/*.c)
 
 KERN_ASM_SRCS := \
 	$(wildcard arch/i386/*.s) \
@@ -19,7 +19,7 @@ KERN_OBJS := \
 
 kern_build: $(KERN_OBJS)
 	@mkdir -p $(OUT_DIR)
-	$(LD) $(LD_FLAGS) -T kern.ld $(KERN_OBJS) -o $(OUT_DIR)/kernel.elf
+	$(LD) $(LD_FLAGS) -T arch/i386/kern.ld $(KERN_OBJS) -o $(OUT_DIR)/kernel.elf
 
 $(OBJ_DIR)/kernel/%.o: %.c
 	@mkdir -p $(dir $@)

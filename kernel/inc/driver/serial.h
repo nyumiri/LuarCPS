@@ -1,7 +1,7 @@
 #ifndef CPS_SERIAL_DRV_H
 #define CPS_SERIAL_DRV_H
 
-#include <stdint.h>
+#include <cps/types.h>
 
 int cps_serialDrv_init(uint16_t port);
 

@@ -1,4 +1,4 @@
-#include <sys/gdt.h>
+#include <cps/gdt.h>
 
 struct gdt_entry_t {
     uint16_t addr_limitL;

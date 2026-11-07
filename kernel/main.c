@@ -1,5 +1,5 @@
 #include <driver/serial.h>
-#include <sys/gdt.h>
+#include <cps/gdt.h>
 
 void kern_main(unsigned int mbtMagic, void *mbtInfo) {
     (void) mbtMagic; (void) mbtInfo;

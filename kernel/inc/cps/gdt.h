@@ -1,8 +1,7 @@
 #ifndef CPS_GDT_H
 #define CPS_GDT_H
 
-#include <sys/types.h>
-#include <stdint.h>
+#include <cps/types.h>
 
 void cps_gdt_declare(size_t i, uint32_t base, 
     uint32_t limit, uint8_t access, uint8_t flags);
