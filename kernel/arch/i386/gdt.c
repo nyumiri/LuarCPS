@@ -21,9 +21,7 @@ static struct gdt_descriptor_t gdt_d = {
     .size = (sizeof(struct gdt_entry_t) * 3 - 1)
 };
 
-extern void cps_gdt_flush(void *gdt_desc);
-
-void cps_gdt_declare(size_t i, uint32_t base, 
+static void cps_gdt_declare(size_t i, uint32_t base, 
     uint32_t limit, uint8_t access, uint8_t flags) {
     struct gdt_entry_t *table = &gentries[i];
 
@@ -34,6 +32,8 @@ void cps_gdt_declare(size_t i, uint32_t base,
     table->shr_lmtH_flgs = (limit >> 16) & 0x0F;
     table->shr_lmtH_flgs |= (flags & 0x0F) << 4;
 }
+
+extern void cps_gdt_flush(void *gdt_desc);
 
 void cps_gdt_init() {
     cps_gdt_declare(0, 0, 0, 0, 0);
