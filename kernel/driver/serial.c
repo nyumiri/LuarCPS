@@ -1,5 +1,5 @@
 #include <driver/serial.h>
-#include <cps/io.h>
+#include <arch/io.h>
 
 int cps_serialDrv_init(uint16_t port) {
     cps_out(port + 1, 0x00);

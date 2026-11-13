@@ -2,6 +2,7 @@
 KERN_C_SRCS := \
 	$(wildcard *.c) \
 	$(wildcard arch/i386/*.c) \
+	$(wildcard core/*.c) \
 	$(wildcard driver/*.c) \
 
 KERN_ASM_SRCS := \

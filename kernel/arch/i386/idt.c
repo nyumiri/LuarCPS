@@ -1,4 +1,4 @@
-#include <cps/idt.h>
+#include <arch/idt.h>
 #include <cps/types.h>
 
 struct idt_entry_t {

@@ -1,5 +1,5 @@
-#include <i386/pic.h>
-#include <cps/io.h>
+#include <arch/i386/pic.h>
+#include <arch/io.h>
 
 #define PICMST_CMD 0x20
 #define PICSLV_CMD 0xA0
