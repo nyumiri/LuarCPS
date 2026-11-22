@@ -33,7 +33,7 @@ ROUT_DIR := out
 export OUT_DIR := $(ROOT_DIR)/$(ROUT_DIR)
 
 # Targets
-.PHONY: clean kernel all clear run
+.PHONY: all run debug clean clear kernel
 
 all: kernel
 

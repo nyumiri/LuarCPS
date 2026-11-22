@@ -18,6 +18,10 @@ SECTIONS
     .rodata : ALIGN(4K)
     {
         *(.rodata .rodata*);
+        . - ALIGN(4);
+        _kobj_begin = .;
+        KEEP(*(.kobj_entry*))
+        _kobj_end = .;
     }
 
     .data : ALIGN(4K)
