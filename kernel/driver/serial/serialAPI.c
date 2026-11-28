@@ -54,26 +54,16 @@ struct serial_const_t {
 /* Interface Ops */
 
 static ssize_t serial_write(IWritable** self, const void *buf, size_t count) {
-    (void)count;
-
     SerialKObj *s_instance = cps_container_of(self, SerialKObj, writable);
-    KObjKlazz *s_klazz = (s_instance->base.klazz);
     const SerialDataCNST *s_data = (const SerialDataCNST*) (s_instance->base.stc_data);
 
-    const char *id = s_klazz->id;
     uint16_t port = s_data->port;
-
-    // Print Serial ID
-    s_uart_write(port, '[');
-    while(*id) s_uart_write(port, *id++);
-    s_uart_write(port, ']');
-    s_uart_write(port, ' ');
-
-    // Write Console Buffer
     const char *cbuf = buf;
-    while (*cbuf) {
+    
+    while (count) {
         if (*cbuf == '\n') s_uart_write(port, '\r');
         s_uart_write(port, *cbuf++);
+        count--;
     }
 
     return 0;
@@ -100,7 +90,7 @@ static const SerialDataCNST s_data = { .port = COM1 };
 static IWritable s_writable = { .write = serial_write };
 
 static KObjKlazz s_class = {
-    .id = "COM Serial",
+    .id = "serial",
     .init = serial_init
 };
 

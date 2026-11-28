@@ -2,13 +2,21 @@
 #include <cps/mem.h>
 #include <cps/str.h>
 
-static char col_buff[16384] = {0};
+#define CRING_MAX 16384
+
+typedef struct cps_console_ring_t CPSConsoleRing;
+
+struct cps_console_ring_t {
+    char buf[CRING_MAX];
+    size_t rpos, wpos;
+    size_t count;
+};
+
+static CPSConsoleRing console_ring = {0};
 static CPSConsole *entries = NULL;
 
 void cps_console_register(CPSConsole *entry) {
     if (!entry) return;
-
-    entries->next = NULL;
     
     if (!entries) {
         entries = entry;
@@ -20,18 +28,68 @@ void cps_console_register(CPSConsole *entry) {
     node->next = entry;
 }
 
-void cps_console_flush() {
+void cps_console_flush(void) {
     if (!entries) return;
+    if (!console_ring.count) return;
 
-    for (CPSConsole* node = entries; 
-            node != NULL; 
-            node = node->next
-    ) {
-        if (!node->writable || !(*node->writable)->write) continue;
-        (*node->writable)->write(node->writable, col_buff, 16384);
+    size_t size = CRING_MAX;
+    size_t to_read = console_ring.count;
+
+    size_t end = console_ring.rpos + to_read;
+    IWritable **op = NULL;
+    if (end > size) {
+        size_t first = size - console_ring.rpos;
+        size_t second = to_read - first;
+
+        for (CPSConsole* node = entries; node != NULL; node = node->next) {
+            op = node->writable;
+            if (!op || !(*op)->write) continue;
+            if (first > 0) (*op)->write(op, console_ring.buf + console_ring.rpos, first);
+            if (second > 0) (*op)->write(op, console_ring.buf, second);
+        }
+        
+        console_ring.rpos = end % size;
+        goto r_end;
     }
+
+    for (CPSConsole* node = entries; node != NULL; node = node->next) {
+        op = node->writable;
+        if (!op || !(*op)->write) continue;
+        (*op)->write(op, console_ring.buf + console_ring.rpos, to_read);
+    }
+    console_ring.rpos = (end == size) ? 0 : end;
+r_end:
+    console_ring.count -= to_read;
 }
 
-void cps_console_write(const char *str) {
-    memcpy(col_buff, str, strlen(str));
+ssize_t cps_console_write(const char *str) {
+    if (!str) return -1;
+
+    size_t size = CRING_MAX;
+    size_t occuped = console_ring.count;
+    size_t avail = size - occuped;
+
+    if (!avail) return 0;
+    size_t len = strlen(str);
+    size_t to_write = (len <= avail) ? len : avail;
+
+    size_t end = console_ring.wpos + to_write;
+    
+    if (end > size) {
+        size_t first = size - console_ring.wpos;
+        size_t second = to_write - first;
+        size_t newpos = end % size;
+
+        memcpy(console_ring.buf + console_ring.wpos, str, first);
+        memcpy(console_ring.buf, str + first, second);
+
+        console_ring.wpos = newpos;
+        goto w_end;
+    }
+
+    memcpy(console_ring.buf + console_ring.wpos, str, to_write);
+    console_ring.wpos = (end == size) ? 0 : end;
+w_end:
+    console_ring.count += to_write;
+    return to_write;
 }

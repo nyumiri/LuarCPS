@@ -8,12 +8,12 @@ typedef struct cps_console_t CPSConsole;
 struct cps_console_t {
     char name[16];
     IWritable** writable;
-
     CPSConsole *next;
 };
 
 void cps_console_register(CPSConsole *entry);
-void cps_console_flush();
-void cps_console_write(const char *str);
+void cps_console_flush(void);
+
+ssize_t cps_console_write(const char *str);
 
 #endif // CPS_CONSOLE_H
