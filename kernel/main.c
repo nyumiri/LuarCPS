@@ -1,10 +1,22 @@
-#include <stdint.h>
+#include <arch/early.h>
 
-void kern_main(uint32_t mbtMagic, void* mbtInfo) {
-    (void) mbtMagic;
-    (void) mbtInfo;
+#include <cps/kobj.h>
+#include <cps/print.h>
 
-    uint16_t *vga = (uint16_t*) 0xB8000;
-    vga[0] = 0x2F4F;
-    vga[1] = 0x2F4B;
+void kern_main(unsigned int mbtMagic, void *mbtInfo) {
+    cps_early_init();
+    kern_obj_init();
+
+    asm volatile("sti");
+
+    kprintf("[0.00000] Multiboot Magic: 0x%x\n", mbtMagic);
+    kprintf("[1.00000] Multiboot Info Addr: %p\n", mbtInfo);
+
+    int version = 45;
+
+    kprintf("[2.00000] Early Initialization Complete!\n");
+    kprintf("[3.00000] System Version: %d\n", version);
+    kprintf("[4.00000] System Version Addr: %p\n", &version);
+    kprintf("[5.00000] Null Pointer: %p\n", NULL);
+    kprintf("[6.00000] Hex Thing: %x\n", 0xFF24);
 }
