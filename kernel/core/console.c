@@ -62,16 +62,18 @@ r_end:
     console_ring.count -= to_read;
 }
 
-ssize_t cps_console_write(const char *str) {
-    if (!str) return -1;
+ssize_t cps_console_write(const char *buf, size_t len) {
+    if (!buf) return -1;
 
     size_t size = CRING_MAX;
     size_t occuped = console_ring.count;
     size_t avail = size - occuped;
 
     if (!avail) return 0;
-    size_t len = strlen(str);
-    size_t to_write = (len <= avail) ? len : avail;
+    size_t strLen = strlen(buf);
+    
+    size_t real_len = strLen < len ? strLen : len;
+    size_t to_write = (real_len <= avail) ? real_len : avail;
 
     size_t end = console_ring.wpos + to_write;
     
@@ -80,14 +82,14 @@ ssize_t cps_console_write(const char *str) {
         size_t second = to_write - first;
         size_t newpos = end % size;
 
-        memcpy(console_ring.buf + console_ring.wpos, str, first);
-        memcpy(console_ring.buf, str + first, second);
+        memcpy(console_ring.buf + console_ring.wpos, buf, first);
+        memcpy(console_ring.buf, buf + first, second);
 
         console_ring.wpos = newpos;
         goto w_end;
     }
 
-    memcpy(console_ring.buf + console_ring.wpos, str, to_write);
+    memcpy(console_ring.buf + console_ring.wpos, buf, to_write);
     console_ring.wpos = (end == size) ? 0 : end;
 w_end:
     console_ring.count += to_write;

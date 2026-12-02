@@ -43,7 +43,7 @@ run: all
 debug: all
 	-@killall -q $(QEMU) || true
 	$(QEMU) -kernel $(OUT_DIR)/kernel.elf -serial file:build/$(ROUT_DIR)/kern.log -s -S & \
-	QEMU_PID = $$! ; \
+	QEMU_PID=$$! ; \
 	lldb $(OUT_DIR)/kernel.elf \
 		-o "gdb-remote 1234" \
 		-o "breakpoint set -n _start" \

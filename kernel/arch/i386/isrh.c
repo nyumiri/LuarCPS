@@ -1,4 +1,6 @@
 #include <cps/types.h>
+
+#include <cps/print.h>
 #include <arch/i386/pic.h>
 
 struct cps_int_regs_t {
@@ -11,18 +13,22 @@ typedef struct cps_int_regs_t CPSInterruptFrame;
 
 void cps_isr_handler(CPSInterruptFrame* frame) {
     if (frame->intId < 20) {
+        kprintf("\nEPIC: Interrupt ID: %d\n", frame->intId);
+        kprintf("EPIC: Error Code: %d\n", frame->err);
+        kprintf("EPIC: EIP %p CS %p EFLAGS %p\n", frame->eip, frame->cs, frame->eflags);
+        kprintf("EPIC: EAX 0x%x EBX 0x%x ECX 0x%x EDX 0x%x\n", frame->eax, frame->ebx, frame->ecx, frame->edx);
         switch (frame->intId) {
             case 0:
-                // cps_serialDrv_puts(0x3F8, "[PANIC]: Division by Zero!!");
-                // cps_serialDrv_puts(0x3F8, " System Exception, halting...\n");
+                kprintf("[PANIC]: Division by Zero!!");
+                kprintf(" System Exception, halting...\n");
                 for(;;) __asm__ volatile("hlt");
             case 13:
-                // cps_serialDrv_puts(0x3F8, "[PANIC]: General Fault, What you mean?");
-                // cps_serialDrv_puts(0x3F8, " System Exception, halting...\n");
+                kprintf("[PANIC]: General Fault, What you mean?");
+                kprintf(" System Exception, halting...\n");
                 for(;;) __asm__ volatile("hlt");
             default:
-                // cps_serialDrv_puts(0x3F8, "[PANIC]: Kernel Panic *-*");
-                // cps_serialDrv_puts(0x3F8, " System Exception, halting...\n");
+                kprintf("[PANIC]: Kernel Panic *-*");
+                kprintf(" System Exception, halting...\n");
                 for(;;) __asm__ volatile("hlt");
         }
     }
