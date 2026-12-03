@@ -1,16 +1,20 @@
-#include <arch/early.h>
-
-#include <cps/kobj.h>
+#include <cps/early.h>
 #include <cps/print.h>
+#include <cps/kobj.h>
 
-void kern_main(unsigned int mbtMagic, void *mbtInfo) {
-    cps_early_init();
-    kern_obj_init();
+#include <arch/init.h>
 
-    asm volatile("sti");
+void cps_kern_main(uint32_t mbtMagic, void *mbtInfo) {    
+    cps_arch_init();
+    cps_kern_obj_init();
 
     kprintf("[0.00000] Multiboot Magic: 0x%x\n", mbtMagic);
     kprintf("[1.00000] Multiboot Info Addr: %p\n", mbtInfo);
+
+    if (cps_kern_early(mbtMagic, mbtInfo) < 0) {
+        // TODO: Panic
+        for(;;) __asm__ volatile("hlt");
+    };
 
     int version = 45;
 

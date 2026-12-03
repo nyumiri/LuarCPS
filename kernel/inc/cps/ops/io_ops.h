@@ -11,7 +11,7 @@ struct writable_op_t {
 };
 
 struct readable_op_t {
-    ssize_t (*read)(IWritable **self, void *buf, size_t count);
+    ssize_t (*read)(IReadable **self, void *buf, size_t count);
 };
 
 #endif // CPS_IO_OPS_H

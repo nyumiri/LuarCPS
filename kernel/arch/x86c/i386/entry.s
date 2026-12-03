@@ -2,7 +2,7 @@ section .text
 global _start
 
 extern _bss_begin, _bss_end
-extern kern_main
+extern cps_kern_main
 
 _start:
     ; Store MBT Magic Number
@@ -20,7 +20,7 @@ _start:
     lea         esp, [_stack_begin]
     push        ebx
     push        esi
-    call        kern_main
+    call        cps_kern_main
 
 _loop:
     hlt

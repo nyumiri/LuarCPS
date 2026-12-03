@@ -3,6 +3,7 @@
 #include <cps/types.h>
 #include <cps/str.h>
 #include <cps/console.h>
+#include <cps/hal/irq.h>
 
 #include <stdarg.h>
 
@@ -180,12 +181,12 @@ int kprintf(const char *fmt, ...) {
     int result = 0;
     va_list args;
     
-    asm volatile("cli");
+    cps_irq_disable();
     va_start(args, fmt);
     result = _printf_parse(&ctx, args);
     va_end(args);
     
     cps_console_flush();
-    asm volatile("sti");
+    cps_irq_enable();
     return result;
 }

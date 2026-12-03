@@ -3,7 +3,7 @@
 extern KObjEntry *const _kobj_begin[];
 extern KObjEntry *const _kobj_end[];
 
-void kern_obj_init(void) {
+void cps_kern_obj_init(void) {
     KObjEntry *entry = NULL;
     for (KObjEntry *const *i = _kobj_begin; i < _kobj_end; i++) {
         entry = *i;

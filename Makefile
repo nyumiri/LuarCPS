@@ -8,12 +8,15 @@ export C_FLAGS := \
 	--target=i386-none-elf \
 	-g \
 	-ffreestanding \
+	-fno-builtin \
+	-fno-stack-protector \
 	-nostdlib \
 	-nostdlibinc \
 	-MMD \
 	-MP \
 	-Wall \
-	-Wextra
+	-Wextra \
+	-Wstrict-prototypes
 
 export ASM_FLAGS := \
 	-f elf32 \
@@ -38,7 +41,7 @@ export OUT_DIR := $(ROOT_DIR)/$(ROUT_DIR)
 all: kernel
 
 run: all
-	qemu-system-i386 -kernel $(OUT_DIR)/kernel.elf -serial stdio
+	qemu-system-i386 -kernel $(OUT_DIR)/kernel.elf -serial stdio -m 1G
 
 debug: all
 	-@killall -q $(QEMU) || true

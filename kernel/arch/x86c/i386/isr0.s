@@ -51,13 +51,6 @@ _isr_common:
     add         esp, 8
     iret
 
-global _idt_reload
-
-_idt_reload:
-    mov         eax, [esp + 4]
-    lidt        [eax]
-    ret
-
 section .rodata
 global _idt_table
 

@@ -23,6 +23,6 @@ struct kobj_entry_t {
 
 #define CPS_KOBJ(T) __attribute__((section(".kobj_entry." #T), used))
 
-void kern_obj_init(void);
+void cps_kern_obj_init(void);
 
 #endif // CPS_KOBJ_H

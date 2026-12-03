@@ -1,6 +1,6 @@
 #include <driver/serial/serialAPI.h>
 
-#include <arch/io.h>
+#include <cps/hal/io.h>
 #include <cps/mem.h>
 #include <cps/console.h>
 
@@ -13,34 +13,34 @@ static CPSConsole s_entry = {0};
 /* Internal Funcs */
 
 static int s_uart_setup(uint16_t port) {
-    cps_out(port + 1, 0x00);
+    cps_outb(port + 1, 0x00);
     
-    cps_out(port + 3, 0x80);
-    cps_out(port + 0, 0x03);
-    cps_out(port + 1, 0x00);
-    cps_out(port + 3, 0x03);
+    cps_outb(port + 3, 0x80);
+    cps_outb(port + 0, 0x03);
+    cps_outb(port + 1, 0x00);
+    cps_outb(port + 3, 0x03);
 
-    cps_out(port + 2, 0xC7);
-    cps_out(port + 4, 0x0B);
+    cps_outb(port + 2, 0xC7);
+    cps_outb(port + 4, 0x0B);
 
-    cps_out(port + 4, 0x1E);
+    cps_outb(port + 4, 0x1E);
     
-    cps_out(port, 0xAE);
-    if (cps_in(port) != 0xAE) return -1;
+    cps_outb(port, 0xAE);
+    if (cps_inb(port) != 0xAE) return -1;
 
-    cps_out(port + 4, 0x0F);
+    cps_outb(port + 4, 0x0F);
 
     return 0;
 }
 
 static void s_uart_write(uint16_t port, uint8_t n) {
-    while ((cps_in(port + 5) & 0x20) == 0);
-    cps_out(port, n);
+    while ((cps_inb(port + 5) & 0x20) == 0);
+    cps_outb(port, n);
 }
 
 static uint8_t s_uart_read(uint16_t port) {
-    while((cps_in(port + 5) & 1) == 0);
-    return cps_in(port);
+    while((cps_inb(port + 5) & 1) == 0);
+    return cps_inb(port);
 }
 
 /* Internal Structs */

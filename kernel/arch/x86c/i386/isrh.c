@@ -1,15 +1,21 @@
-#include <cps/types.h>
+#include "../isrh.h"
 
+#include <arch/x86c/i386/pic.h>
+#include <cps/hal/irq.h>
 #include <cps/print.h>
-#include <arch/i386/pic.h>
 
-struct cps_int_regs_t {
+struct cps_int_frame_t {
     uint32_t    edi, esi, ebp, esp, ebx, edx, ecx, eax;
     uint32_t    intId, err;
     uint32_t    eip, cs, eflags;
 } __attribute__((packed));
 
-typedef struct cps_int_regs_t CPSInterruptFrame;
+static CPSIrqCallback irq_callback[16] = { 0 };
+
+void cps_irq_register(size_t irq, CPSIrqCallback callback) {
+    if (irq >= 16) return;
+    irq_callback[irq] = callback;
+}
 
 void cps_isr_handler(CPSInterruptFrame* frame) {
     if (frame->intId < 20) {
@@ -33,6 +39,9 @@ void cps_isr_handler(CPSInterruptFrame* frame) {
         }
     }
     else if (frame->intId >= 32 && frame->intId <= 47) {
-        cps_pic_eoi(frame->intId);
+        uint8_t irq = frame->intId - 32;
+        if (irq_callback[irq]) irq_callback[irq]();
+        
+        pic_eoi(frame->intId);
     }
 }

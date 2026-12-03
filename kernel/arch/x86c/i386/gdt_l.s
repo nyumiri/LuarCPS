@@ -1,7 +1,7 @@
 section .text
-global cps_gdt_flush
+global cps_gdt_load
 
-cps_gdt_flush:
+cps_gdt_load:
     mov         eax, [esp + 4]
     lgdt        [eax]
     jmp         0x08:_reload_segs
