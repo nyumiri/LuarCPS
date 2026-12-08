@@ -1,3 +1,16 @@
+/*
+ * CPS Kernel - HAL I/O Layer - x86 Family
+ *
+ * Copyright (c) 2026, LuarCPS Contributors.
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ * 
+ * This Software is Licensed by BSD 2-Clause License.
+ * See Details on LICENSE file localized in Repository Root.
+ * 
+ */
+
 #include <cps/hal/io.h>
 #include <arch/x86c/io.h>
 

@@ -1,8 +1,21 @@
+/*
+ * CPS Kernel - Kernel Print
+ *
+ * Copyright (c) 2026, LuarCPS Contributors.
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ * 
+ * This Software is Licensed by BSD 2-Clause License.
+ * See Details on LICENSE file localized in Repository Root.
+ * 
+ */
+
 #include <cps/print.h>
 
 #include <cps/types.h>
-#include <cps/str.h>
-#include <cps/console.h>
+#include <kernel/str.h>
+#include <kernel/console.h>
 #include <cps/hal/irq.h>
 
 #include <stdarg.h>
@@ -27,7 +40,7 @@ struct printf_ctx_t {
     size_t written;
     
     char flags;
-    size_t fwidth;
+    size_t f_width;
     int precision;
 };
 

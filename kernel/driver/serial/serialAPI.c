@@ -1,8 +1,8 @@
 #include <driver/serial/serialAPI.h>
 
 #include <cps/hal/io.h>
-#include <cps/mem.h>
-#include <cps/console.h>
+#include <kernel/mem.h>
+#include <kernel/console.h>
 
 #define COM1 0x3F8
 
@@ -53,7 +53,7 @@ struct serial_const_t {
 
 /* Interface Ops */
 
-static ssize_t serial_write(IWritable** self, const void *buf, size_t count) {
+static SSIZE serial_write(IWritable** self, const void *buf, size_t count) {
     SerialKObj *s_instance = cps_container_of(self, SerialKObj, writable);
     const SerialDataCNST *s_data = (const SerialDataCNST*) (s_instance->base.stc_data);
 

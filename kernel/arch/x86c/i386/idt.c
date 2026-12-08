@@ -1,9 +1,22 @@
+/*
+ * CPS Kernel - x86 Family Interrupt Descriptor Table - i386
+ *
+ * Copyright (c) 2026, LuarCPS Contributors.
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ * 
+ * This Software is Licensed by BSD 2-Clause License.
+ * See Details on LICENSE file localized in Repository Root.
+ * 
+ */
+
 #include <arch/x86c/idt.h>
 #include <cps/types.h>
 
-struct idt_entry_t {
-    uint16_t offsetL;
-    uint16_t segmtC;
+struct idt_entry {
+    uint16_t offset_l;
+    uint16_t segmt_c;
     uint8_t rsvd;
     uint8_t attr;
     uint16_t offsetH;
@@ -11,7 +24,7 @@ struct idt_entry_t {
 
 static IDTEntry ientries[256];
 
-struct idt_descriptor_t {
+struct idt_descriptor {
     uint16_t size;
     uint32_t addr;
 } __attribute__((packed));
@@ -26,8 +39,8 @@ extern uint32_t _idt_table[];
 static void _idt_declare(size_t i, uint32_t isrAddr, uint16_t segC, uint8_t attr) {
     IDTEntry* entry = &ientries[i];
 
-    entry->offsetL = isrAddr & 0xFFFF;
-    entry->segmtC = segC;
+    entry->offset_l = isrAddr & 0xFFFF;
+    entry->segmt_c = segC;
     entry->attr = attr;
     entry->offsetH = (isrAddr >> 16) & 0xFFFF;
 }

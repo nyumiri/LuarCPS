@@ -1,17 +1,30 @@
-#include <cps/early.h>
+/*
+ * CPS Kernel - Kernel Main
+ *
+ * Copyright (c) 2026, LuarCPS Contributors.
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ * 
+ * This Software is Licensed by BSD 2-Clause License.
+ * See Details on LICENSE file localized in Repository Root.
+ * 
+ */
+
+#include <kernel/early.h>
 #include <cps/print.h>
 #include <cps/kobj.h>
 
 #include <arch/init.h>
 
-void cps_kern_main(uint32_t mbtMagic, void *mbtInfo) {    
+void cps_kern_main(uint32_t mbt_const, void *mbt_info) {    
     cps_arch_init();
     cps_kern_obj_init();
 
-    kprintf("[0.00000] Multiboot Magic: 0x%x\n", mbtMagic);
-    kprintf("[1.00000] Multiboot Info Addr: %p\n", mbtInfo);
+    kprintf("[0.00000] Multiboot Magic: 0x%x\n", mbt_const);
+    kprintf("[1.00000] Multiboot Info Addr: %p\n", mbt_info);
 
-    if (cps_kern_early(mbtMagic, mbtInfo) < 0) {
+    if (cps_kern_early(mbt_const, mbt_info) < 0) {
         // TODO: Panic
         for(;;) __asm__ volatile("hlt");
     };

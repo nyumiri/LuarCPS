@@ -14,8 +14,7 @@ KERN_OBJS := \
 	$(patsubst %.c, $(OBJ_DIR)/kernel/%.o, $(KERN_C_SRCS)) \
 	$(patsubst %.s, $(OBJ_DIR)/kernel/%.o, $(KERN_ASM_SRCS))
 
-KERN_LINKER_SCRIPT := \
-	arch/x86c/i386/kern.ld
+KERN_LINKER_SCRIPT := kern.ld
 
 -include $(DEPS)
 

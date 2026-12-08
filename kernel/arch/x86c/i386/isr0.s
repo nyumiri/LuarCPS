@@ -1,3 +1,15 @@
+; ----------------------------------------------------------
+; CPS Kernel - x86 Family ISR Entrypoint - i386
+; 
+; Copyright (c) 2026, LuarCPS Contributors.
+; All rights reserved.
+; 
+; SPDX-License-Identifier: BSD-2-Clause
+;  
+; This Software is Licensed by BSD 2-Clause License.
+; See Details on LICENSE file localized in Repository Root.
+; ----------------------------------------------------------
+
 section .text
 extern cps_isr_handler
 

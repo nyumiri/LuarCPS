@@ -1,10 +1,23 @@
-#include <cps/mem.h>
+/*
+ * CPS Kernel - Memory Manipulation
+ *
+ * Copyright (c) 2026, LuarCPS Contributors.
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ * 
+ * This Software is Licensed by BSD 2-Clause License.
+ * See Details on LICENSE file localized in Repository Root.
+ * 
+ */
 
-int memcmp(const void *__s1, const void *__s2, size_t __n) {
-    const unsigned char *a = (const unsigned char*) __s1;
-    const unsigned char *b = (const unsigned char*) __s2;
+#include <kernel/mem.h>
 
-    for (size_t i = 0; i < __n; i++) {
+int memcmp(const void *s1, const void *s2, size_t n) {
+    const unsigned char *a = (const unsigned char*) s1;
+    const unsigned char *b = (const unsigned char*) s2;
+
+    for (size_t i = 0; i < n; i++) {
         if (a[i] < b[i]) return -1;
         if (b[i] < a[i]) return 1;
     }
@@ -12,30 +25,30 @@ int memcmp(const void *__s1, const void *__s2, size_t __n) {
     return 0;
 }
 
-void* memcpy(void *__restrict __dest, const void *__restrict __src, size_t __n) {
-    const unsigned char *src = (const unsigned char*) __src;
-    unsigned char *dst = (unsigned char*) __dest;
+void *memcpy(void *__restrict dest, const void *__restrict src, size_t len) {
+    const unsigned char *s = (const unsigned char*) src;
+    unsigned char *d = (unsigned char*) dest;
 
-    for (size_t i = 0; i < __n; i++) dst[i] = src[i];
-    return __dest;
+    for (size_t i = 0; i < len; i++) d[i] = s[i];
+    return dest;
 }
 
-void* memmove(void *dstptr, const void *srcptr, size_t len) {
-    const unsigned char *src = (const unsigned char*) srcptr;
-    unsigned char *dst = (unsigned char*) dstptr;
+void *memmove(void *dest, const void *src, size_t len) {
+    const unsigned char *s = (const unsigned char*) src;
+    unsigned char *d = (unsigned char*) dest;
 
-    if (dst < src) {
-        for (size_t i = 0; i < len; i++) dst[i] = src[i];
+    if (d < s) {
+        for (size_t i = 0; i < len; i++) d[i] = s[i];
     } else {
-        for (size_t i = len; i != 0; i--) dst[i - 1] = src[i - 1];
+        for (size_t i = len; i != 0; i--) d[i - 1] = s[i - 1];
     }
 
-    return dstptr;
+    return dest;
 }
 
-void* memset(void *__s, int __c, size_t __n) {
-    unsigned char *dst = (unsigned char*) __s;
+void *memset(void *src, int value, size_t n) {
+    unsigned char *d = (unsigned char*) src;
     
-    for (size_t i = 0; i < __n; i++) dst[i] = (unsigned char) __c;
-    return __s;
+    for (size_t i = 0; i < n; i++) d[i] = (unsigned char) value;
+    return src;
 }

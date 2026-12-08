@@ -1,12 +1,25 @@
-#include <cps/console.h>
-#include <cps/mem.h>
-#include <cps/str.h>
+/*
+ * CPS Kernel - Console Module
+ *
+ * Copyright (c) 2026, LuarCPS Contributors.
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ * 
+ * This Software is Licensed by BSD 2-Clause License.
+ * See Details on LICENSE file localized in Repository Root.
+ * 
+ */
+
+#include <kernel/console.h>
+#include <kernel/mem.h>
+#include <kernel/str.h>
 
 #define CRING_MAX 16384
 
-typedef struct cps_console_ring_t CPSConsoleRing;
+typedef struct cps_console_ring CPSConsoleRing;
 
-struct cps_console_ring_t {
+struct cps_console_ring {
     char buf[CRING_MAX];
     size_t rpos, wpos;
     size_t count;
@@ -62,7 +75,7 @@ r_end:
     console_ring.count -= to_read;
 }
 
-ssize_t cps_console_write(const char *buf, size_t len) {
+SSIZE cps_console_write(const char *buf, size_t len) {
     if (!buf) return -1;
 
     size_t size = CRING_MAX;
