@@ -13,22 +13,31 @@
 
 ENTRY(_start)
 
+KERN_OFFSET = 0xC0000000;
+
 SECTIONS
 {
     . = 2M;
     
-    .multiboot : ALIGN(4K)
+    . += KERN_OFFSET;
+
+    . = ALIGN(4K);
+    _kern_start = .;
+    
+    .multiboot : AT(ADDR(.multiboot) - KERN_OFFSET)
     {
         . = ALIGN(8);
         KEEP(*(.multiboot));
     }
 
-    .text : ALIGN(4K)
+    . = ALIGN(4K);
+    .text : AT(ADDR(.text) - KERN_OFFSET)
     {
         *(.text .text*);
     }
 
-    .rodata : ALIGN(4K)
+    . = ALIGN(4K);
+    .rodata : AT(ADDR(.rodata) - KERN_OFFSET)
     {
         *(.rodata .rodata*);
         . - ALIGN(4);
@@ -37,16 +46,25 @@ SECTIONS
         _kobj_end = .;
     }
 
-    .data : ALIGN(4K)
+    . = ALIGN(4K);
+    .data : AT(ADDR(.data) - KERN_OFFSET)
     {
         *(.data .data*);
     }
     
-    .bss : ALIGN(4K)
+    . = ALIGN(4K);
+    .bss : AT(ADDR(.bss) - KERN_OFFSET)
     {
         _bss_begin = .;
         *(COMMON)
         *(.bss .bss*);
         _bss_end = .;
+
+        . = ALIGN(4K);
+        KEEP(*(.kern_pag));
+        . = ALIGN(4K);
     }
+
+    . = ALIGN(4K);
+    _kern_end = .;
 }
