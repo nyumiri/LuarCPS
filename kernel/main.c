@@ -56,6 +56,4 @@ void cps_kern_main(uint32_t mbt_const, const void *mbt_info) {
     kprintf("[4.00000] System Version Addr: %p\n", &version);
     kprintf("[5.00000] Null Pointer: %p\n", NULL);
     kprintf("[6.00000] Hex Thing: %x\n", 0xFF24);
-
-    int crash = (int) (*(int*)(NULL));
 }
