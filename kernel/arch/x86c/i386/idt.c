@@ -1,24 +1,33 @@
-#include <arch/idt.h>
+/*
+ * CPS Kernel - x86 Family Interrupt Descriptor Table - i386
+ *
+ * Copyright (c) 2026, LuarCPS Contributors.
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ * 
+ * This Software is Licensed by BSD 2-Clause License.
+ * See Details on LICENSE file localized in Repository Root.
+ * 
+ */
+
+#include <arch/x86c/idt.h>
 #include <cps/types.h>
 
-struct idt_entry_t {
-    uint16_t offsetL;
-    uint16_t segmtC;
+struct idt_entry {
+    uint16_t offset_l;
+    uint16_t segmt_c;
     uint8_t rsvd;
     uint8_t attr;
     uint16_t offsetH;
 } __attribute__((packed));
 
-typedef struct idt_entry_t IDTEntry;
-
 static IDTEntry ientries[256];
 
-struct idt_descriptor_t {
+struct idt_descriptor {
     uint16_t size;
     uint32_t addr;
 } __attribute__((packed));
-
-typedef struct idt_descriptor_t IDTDescriptor;
 
 static IDTDescriptor idt_desc = {
     .size = (sizeof(IDTEntry) * 256) - 1,
@@ -30,15 +39,13 @@ extern uint32_t _idt_table[];
 static void _idt_declare(size_t i, uint32_t isrAddr, uint16_t segC, uint8_t attr) {
     IDTEntry* entry = &ientries[i];
 
-    entry->offsetL = isrAddr & 0xFFFF;
-    entry->segmtC = segC;
+    entry->offset_l = isrAddr & 0xFFFF;
+    entry->segmt_c = segC;
     entry->attr = attr;
     entry->offsetH = (isrAddr >> 16) & 0xFFFF;
 }
 
-extern void _idt_reload(void* idt_d);
-
-void cps_idt_init(void) {
+IDTDescriptor *cps_idt_make(void) {
     size_t i;
     
     // Mapped Exceptions & Interrupts
@@ -52,8 +59,6 @@ void cps_idt_init(void) {
     
     // Reserved
     for (i = 20; i < 32; i++) _idt_declare(i, 0, 0, 0);
-}
 
-void cps_idt_load(void) {
-    _idt_reload(&idt_desc);
+    return &idt_desc;
 }

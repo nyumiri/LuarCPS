@@ -1,3 +1,16 @@
+/*
+ * CPS Kernel - Kernel Object System
+ *
+ * Copyright (c) 2026, LuarCPS Contributors.
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ * 
+ * This Software is Licensed by BSD 2-Clause License.
+ * See Details on LICENSE file localized in Repository Root.
+ * 
+ */
+
 #ifndef CPS_KOBJ_H
 #define CPS_KOBJ_H
 
@@ -23,6 +36,6 @@ struct kobj_entry_t {
 
 #define CPS_KOBJ(T) __attribute__((section(".kobj_entry." #T), used))
 
-void kern_obj_init(void);
+void cps_kern_obj_init(void);
 
 #endif // CPS_KOBJ_H

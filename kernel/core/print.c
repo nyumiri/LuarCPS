@@ -1,8 +1,22 @@
+/*
+ * CPS Kernel - Kernel Print
+ *
+ * Copyright (c) 2026, LuarCPS Contributors.
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ * 
+ * This Software is Licensed by BSD 2-Clause License.
+ * See Details on LICENSE file localized in Repository Root.
+ * 
+ */
+
 #include <cps/print.h>
 
 #include <cps/types.h>
-#include <cps/str.h>
-#include <cps/console.h>
+#include <kernel/str.h>
+#include <kernel/console.h>
+#include <cps/hal/irq.h>
 
 #include <stdarg.h>
 
@@ -26,7 +40,7 @@ struct printf_ctx_t {
     size_t written;
     
     char flags;
-    size_t fwidth;
+    size_t f_width;
     int precision;
 };
 
@@ -60,18 +74,18 @@ static inline int _printf_int(PrintCTX *ctx, int value) {
     return len;
 }
 
-static inline int _printf_hex(PrintCTX *ctx, unsigned int value) {
+static inline int _printf_hex(PrintCTX *ctx, uint32_t value) {
     size_t len = 0;
 
     int divider = 1;
-    for (int i = value; i >= 16; i /= 16) {
+    for (uint32_t i = value; i >= 16; i /= 16) {
         divider *= 16;
     }
 
     // TODO: Handle Width, Flags
 
     for (int i = divider; i > 0; i /= 16) {
-        int digit = (value / i) % 16;
+        uint32_t digit = (value / i) % 16;
         char c = '\0';
         
         if (digit < 10) c = '0' + digit;
@@ -141,7 +155,7 @@ static inline int _printf_parse(PrintCTX *ctx, va_list args) {
                     }
                     case 'x':
                     case 'X': {
-                        unsigned int value = va_arg(args, unsigned int);
+                        unsigned int value = va_arg(args, uint32_t);
                         c->fmt++;
                         c->written += _printf_hex(c, value);
                         break;
@@ -180,12 +194,12 @@ int kprintf(const char *fmt, ...) {
     int result = 0;
     va_list args;
     
-    asm volatile("cli");
+    cps_irq_disable();
     va_start(args, fmt);
     result = _printf_parse(&ctx, args);
     va_end(args);
     
     cps_console_flush();
-    asm volatile("sti");
+    cps_irq_enable();
     return result;
 }
