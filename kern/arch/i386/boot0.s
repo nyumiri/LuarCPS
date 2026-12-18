@@ -29,6 +29,8 @@ section .text
 global boot
 extern _kern_start
 
+extern early_init
+
 boot:
     ; Pagedir Array Pointer
     mov         edi, pagedir_start
@@ -76,8 +78,9 @@ start:
     push dword  ebx
     push dword  eax
 
-    ; Placeholder (OK)
-    mov dword   [0xC00B8000], 0x0F4B0F4F
+    ; Alelua Finally C Code
+    call        early_init
+    add         esp, 16
 lo:
     hlt
     jmp         lo
@@ -94,5 +97,5 @@ stack_start:
 section .pagedir nobits alloc noexec write align=0x1000
 
 pagedir_start:
-    resb        1024 * 4
+    resb        PAGE_4K_LEN
 pagedir_end:
