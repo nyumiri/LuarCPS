@@ -67,7 +67,7 @@ boot:
     jmp         esi
 
 start:
-    ; Invalidate Identity Address (NULL is NULL)
+    ; Invalidate Identity Address
     mov dword   [0xFFFFF000], 0
     invlpg      [0]
 
@@ -78,7 +78,6 @@ start:
     push dword  ebx
     push dword  eax
 
-    ; Alelua Finally C Code
     call        early_init
     add         esp, 16
 lo:
