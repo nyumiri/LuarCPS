@@ -20,5 +20,6 @@ int cps_early_serial_init(void);
 SSIZE cps_early_serial_write(const uint8_t *buf, size_t len);
 
 SSIZE cps_early_serial_putc(char c);
+SSIZE cps_early_serial_puts(const char *str);
 
 #endif // CPS_SERIAL_H

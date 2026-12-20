@@ -14,6 +14,8 @@
 #include <kern/sio.h>
 #include <arch/io.h>
 
+#include <cps/str.h>
+
 /* Macros */
 
 #define SERIAL_COM1             0x3F8
@@ -134,4 +136,16 @@ SSIZE cps_early_serial_putc(char c) {
         if (cps_early_serial_write((const uint8_t *)"\r", 1) < 0) return -1;
     }
     return cps_early_serial_write((const uint8_t *)&c, 1);
+}
+
+SSIZE cps_early_serial_puts(const char *str) {
+    if (!str) return -1;
+    
+    size_t len = 0;
+    while (*str) {
+        if (cps_early_serial_putc(*(str++)) < 0) return -1;
+        len++;
+    }
+
+    return (SSIZE)len;
 }
