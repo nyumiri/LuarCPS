@@ -9,6 +9,6 @@ It requires the Clang compiler and NASM assembler, in addition to QEMU to boot t
 ```console
 $ make clear
 $ make
-$ make run
-$ make debug
+$ make kern_run
+$ make kern_debug
 ```

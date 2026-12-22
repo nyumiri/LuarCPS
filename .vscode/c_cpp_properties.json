@@ -3,7 +3,7 @@
         {
             "name": "CPS-i386",
             "includePath": [
-                "${workspaceFolder}/kernel/inc"
+                "${workspaceFolder}/kern/inc"
             ],
             
             "defines": [
