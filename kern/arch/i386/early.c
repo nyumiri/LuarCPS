@@ -11,12 +11,14 @@
  *
  */
 
-#include <kern/boot.h>
+#include <kern/btinfo.h>
 #include <kern/main.h>
 #include <kern/sio.h>
 #include <kern/printb.h>
 
 #include <arch/io.h>
+
+#include <boot/mb.h>
 
 #include <cps/hal/cpu.h>
 #include <cps/print.h>
@@ -67,10 +69,16 @@ static void early_legacy_pic_remap(uint8_t mst_offset, uint8_t slv_offset) {
 
 static CPSBootInfo info = {0};
 
-void early_init(uint32_t mb_const, const uint32_t mb_addr) {
-    /* TODO: Multiboot Verification */
-    (void) mb_const; (void) mb_addr;
-    
+static int boot_protocol_check(CPSBootInfo *info, uint32_t magic, const void *addr) {
+    if ((magic == MULTIBOOT1_HANDSHAKE) && addr) {
+        cps_multiboot1_extract(addr, info);
+        return 0;
+    }
+
+    return -1;
+}
+
+void early_init(uint32_t mb_const, const uint32_t mb_addr) {    
     if (cps_early_serial_init() == 0)
         cps_set_kprintf_api(cps_early_serial_putc, cps_early_serial_puts, NULL);
 
@@ -78,8 +86,14 @@ void early_init(uint32_t mb_const, const uint32_t mb_addr) {
     cps_cpu_early_init();
     
     /* I Hate You */
-    kprintf("[0.10000] CPS: Legacy PIC Remap\n");
+    kprintf("[0.05000] CPS: Legacy PIC Remap\n");
     early_legacy_pic_remap(0x20, 0x28);
+
+    kprintf("[0.10000] CPS: Check Boot Protocol\n");
+    if (boot_protocol_check(&info, mb_const, (const void *)mb_addr) != 0) {
+        kprintf("[0.15000] CPS: Panic! Unknown Boot Procotol, System Halting...\n");
+        for (;;) cps_cpu_halt();
+    }
     
     kprintf("[1.00000] CPS: Early Boot Complete\n");
     cps_kern_main(&info);
