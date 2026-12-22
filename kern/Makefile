@@ -40,6 +40,7 @@ OUT_DIR := $(ROOT_DIR)/out
 KERN_C_INC := inc
 KERN_C_SRCS := \
 	$(wildcard arch/$(ARCH)/*.c) \
+	$(wildcard boot/*.c) \
 	$(wildcard core/*.c)
 
 KERN_ASM_SRCS := \

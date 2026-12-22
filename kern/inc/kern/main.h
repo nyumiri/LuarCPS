@@ -14,7 +14,7 @@
 #ifndef CPS_KERN_MAIN_H
 #define CPS_KERN_MAIN_H
 
-#include <kern/boot.h>
+#include <kern/btinfo.h>
 
 void cps_kern_main(const CPSBootInfo *info);
 
