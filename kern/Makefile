@@ -50,16 +50,20 @@ KERN_OBJS := \
 	$(patsubst %.c, $(OBJ_DIR)/kernel/%.o, $(KERN_C_SRCS)) \
 	$(patsubst %.s, $(OBJ_DIR)/kernel/%.o, $(KERN_ASM_SRCS))
 
+KERN_DEPS := $(KERN_OBJS:.o=.d)
+
 # Linker Scripts
 KERN_LINKER_INC := arch/$(ARCH)
 KERN_LINKER_SCRIPT := cps.ld
 
--include $(DEPS)
+-include $(KERN_DEPS)
 
 # Targets
 .PHONY: all run debug clean clear
 
 all: build
+
+build: $(OUT_DIR)/kernel.elf
 
 run: all
 	$(QEMU) -kernel $(OUT_DIR)/kernel.elf -serial stdio -m 4G
@@ -78,9 +82,9 @@ clean:
 clear: clean
 	@rm -rf $(OUT_DIR)
 
-build: $(KERN_OBJS)
+$(OUT_DIR)/kernel.elf: $(KERN_OBJS)
 	@mkdir -p $(OUT_DIR)
-	$(LD) $(LD_FLAGS) -L$(KERN_LINKER_INC) -T $(KERN_LINKER_SCRIPT) $^ -o $(OUT_DIR)/kernel.elf
+	$(LD) $(LD_FLAGS) -L$(KERN_LINKER_INC) -T $(KERN_LINKER_SCRIPT) $^ -o $@
 
 $(OBJ_DIR)/kernel/%.o: %.c
 	@mkdir -p $(dir $@)

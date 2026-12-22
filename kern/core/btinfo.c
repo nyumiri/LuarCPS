@@ -35,7 +35,7 @@ void cps_memmap_dump(const CPSMemmapEntry *entry) {
 
     kprintf("* Memory Type: 0x%x\n", entry->type);
     kprintf("* Memory Address: 0x%x\n", entry->addr);
-    kprintf("* Memory Lenght: 0x%x\n", entry->len);
+    kprintf("* Memory Length: 0x%x\n", entry->len);
 }
 
 int cps_memmap_next(const CPSBootInfo *info, CPSMemmapIter *iter) {
