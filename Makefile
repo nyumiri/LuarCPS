@@ -1,61 +1,28 @@
 # Project Setup
-export CC := clang
-export AS := nasm
-export LD := ld.lld
-QEMU := qemu-system-i386
-
-export C_FLAGS := \
-	--target=i386-none-elf \
-	-g \
-	-ffreestanding \
-	-fno-builtin \
-	-fno-stack-protector \
-	-nostdlib \
-	-nostdlibinc \
-	-MMD \
-	-MP \
-	-Wall \
-	-Wextra \
-	-Wstrict-prototypes
-
-export ASM_FLAGS := \
-	-f elf32 \
-	-g \
-	-F dwarf
-
-export LD_FLAGS := \
-	-m elf_i386 \
-	-g \
-	-nostdlib
-
-# Directories
-ROOT_DIR := $(patsubst %/, %, $(dir $(abspath $(MAKEFILE_LIST))))/build
-export OBJ_DIR := $(ROOT_DIR)/obj
-
-ROUT_DIR := out
-export OUT_DIR := $(ROOT_DIR)/$(ROUT_DIR)
+ARCH ?= i386
 
 # Targets
-.PHONY: all run debug clean clear kernel
+.PHONY: all build clear clean
 
-all: kernel
+all: build
 
-run: all
-	qemu-system-i386 -kernel $(OUT_DIR)/kernel.elf -serial stdio -m 4G
+build: kern_build
 
-debug: all
-	-@killall -q $(QEMU) || true
-	$(QEMU) -kernel $(OUT_DIR)/kernel.elf -serial file:build/$(ROUT_DIR)/kern.log -m 4G -s -S & \
-	QEMU_PID=$$! ; \
-	lldb $(OUT_DIR)/kernel.elf \
-		-o "gdb-remote 1234" ; \
-	kill $$QEMU_PID 2>/dev/null || true
+clear: kern_clear
 
-clean:
-	@rm -rf $(OBJ_DIR)
+clean: kern_clean
 
-clear: clean
-	@rm -rf $(OUT_DIR)
+kern_run:
+	@$(MAKE) -C ./kern run ARCH=$(ARCH)
 
-kernel:
-	@$(MAKE) -C ./kernel
+kern_debug:
+	@$(MAKE) -C ./kern debug ARCH=$(ARCH)
+
+kern_build:
+	@$(MAKE) -C ./kern ARCH=$(ARCH)
+
+kern_clear:
+	@$(MAKE) -C ./kern clear ARCH=$(ARCH)
+
+kern_clean:
+	@$(MAKE) -C ./kern clean ARCH=$(ARCH)
