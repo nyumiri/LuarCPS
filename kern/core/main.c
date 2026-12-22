@@ -15,4 +15,8 @@
 
 void cps_kern_main(const CPSBootInfo *info) {
     (void)info;
+
+    /* Test Exception IRQ */
+    int div = 0;
+    int oops = 67 / div;
 }
