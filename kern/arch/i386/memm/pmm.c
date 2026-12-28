@@ -12,6 +12,7 @@
  */
 
 #include <arch/memm.h>
+
 #include <cps/print.h>
 #include <cps/mem.h>
 
@@ -42,18 +43,19 @@ struct pmm {
     uint32_t *bitmap;
     
     size_t length;
-    size_t last_free;
+    size_t current_index;
+    size_t free_frames;
 };
 
 static PhyMemManager phymm = {0};
 
 /* Internal Functions */
 
-void pmm_bitmap_set(uint32_t *bt, size_t i) {
+inline static void pmm_bitmap_set(uint32_t *bt, size_t i) {
     bt[i >> 5] |= (1U << (i & BMAP_SHIFT));
 }
 
-void pmm_bitmap_clear(uint32_t *bt, size_t i) {
+inline static void pmm_bitmap_clear(uint32_t *bt, size_t i) {
     bt[i >> 5] &= ~(1U << (i & BMAP_SHIFT));
 }
 
@@ -126,7 +128,8 @@ void *cps_early_pmm_init(CPSBootInfo *info) {
     if (!phymm.bitmap) return NULL;
 
     memset(phymm.bitmap, 0xFF, phymm.length * sizeof(uint32_t));
-    phymm.last_free = phymm.length;
+    phymm.current_index = phymm.length;
+    phymm.free_frames = 0;
 
     cps_memmap_iter_reset(&iter);
 
@@ -156,12 +159,14 @@ void *cps_early_pmm_init(CPSBootInfo *info) {
 
         if (page_end <= page_init) continue;
 
-        for (size_t i = page_init; i < page_end; i++)
+        for (size_t i = page_init; i < page_end; i++) {
             pmm_bitmap_clear(phymm.bitmap, i);
+            phymm.free_frames++;
+        }
         
         size_t fist_i = page_init >> 5;
-        if (fist_i < phymm.last_free)
-            phymm.last_free = fist_i;
+        if (fist_i < phymm.current_index)
+            phymm.current_index = fist_i;
     }
 
     uintptr_t safe_end_addr = PG_ALIGN_UPPER((uintptr_t)phymm.bitmap + (phymm.length * sizeof(uint32_t)));
@@ -171,7 +176,165 @@ void *cps_early_pmm_init(CPSBootInfo *info) {
     kprintf("* Physical Memory Map: %p\n", (void *) phymm.bitmap);
     kprintf("* Bitmap Length: 0x%x\n", phymm.length);
     kprintf("* Bitmap Size (bytes): 0x%x\n", phymm.length * sizeof(uint32_t));
-    kprintf("* Bitmap Free Index: 0x%x\n", phymm.last_free);
+    kprintf("* Bitmap Free Index: 0x%x\n", phymm.current_index);
+
+    kprintf("* Available Memory: %d MB\n", phymm.free_frames >> 8);
 
     return (void *) safe_end_addr;
+}
+
+uintptr_t cps_pmm_alloc(void) {
+    if (!phymm.free_frames) return 0;
+
+    if (phymm.bitmap[phymm.current_index] != 0xFFFFFFFF) {
+        size_t bit_pos = __builtin_ctz(~phymm.bitmap[phymm.current_index]);
+        size_t page = (phymm.current_index << 5) + bit_pos;
+        
+        pmm_bitmap_set(phymm.bitmap, page);
+        phymm.free_frames--;
+        return (uintptr_t) page << 12;
+    }
+
+    uintptr_t addr = 0;
+    for (size_t i = 0; i < phymm.length; i++) {
+        if (phymm.bitmap[i] == 0xFFFFFFFF) continue;
+
+        size_t bit_pos = __builtin_ctz(~phymm.bitmap[i]);
+        size_t page = (i << 5) + bit_pos;
+        
+        pmm_bitmap_set(phymm.bitmap, page);
+        phymm.free_frames--;
+        phymm.current_index = i;
+        
+        addr = page << 12;
+        break;
+    }
+
+    return addr;
+}
+
+int cps_pmm_free(uintptr_t addr) {
+    if ((addr & 0xFFF) != 0) return -1;
+
+    size_t page = addr >> 12;
+    if (!page) return -1;
+
+    size_t index = page >> 5;
+    size_t bit = (1U << (page & BMAP_SHIFT));
+
+    if ((phymm.bitmap[index] & bit) == 0) return -2;
+
+    pmm_bitmap_clear(phymm.bitmap, page);
+    phymm.free_frames++;
+
+    if (phymm.current_index > index)
+        phymm.current_index = index;
+    
+    return 0;
+}
+
+uintptr_t cps_pmm_alloc_ex(size_t count) {
+    size_t free_pages = 0;
+    size_t start_page = 0;
+    size_t end_page = 0;
+
+    int founded = 0;
+
+    uintptr_t addr = 0;
+
+    for (size_t i = phymm.current_index; i < phymm.length; i++) {
+        if (founded) break;
+
+        if (phymm.bitmap[i] == 0xFFFFFFFF) {         
+            free_pages = 0;
+            start_page = 0;
+            continue;
+        }
+
+        for (size_t j = 0; j < BMAP_SIZE; j++) {
+            uint32_t bit = 1U << j;
+
+            if ((phymm.bitmap[i] & bit) == 0) {
+                if (!free_pages)
+                    start_page = (i << 5) + j;
+                
+                free_pages++;
+                
+                if (free_pages < count) continue;
+                
+                end_page = (i << 5) + j;
+
+                addr = start_page << 12;
+                founded = 1;
+                break;
+            } else {
+                start_page = 0;
+                free_pages = 0;
+            }
+        }
+    }
+
+    if (!founded) return -1;
+    
+    for (size_t i = start_page; i <= end_page; i++)
+        pmm_bitmap_set(phymm.bitmap, i);
+
+    for (size_t i = phymm.current_index; i < phymm.length; i++) {
+        if (phymm.bitmap[i] != 0xFFFFFFFF) break;
+
+        phymm.current_index++;
+    }
+    
+    phymm.free_frames -= count;
+    return addr;
+}
+
+int cps_pmm_free_ex(uintptr_t addr, size_t count) {
+    if ((addr & 0xFFF) != 0) return -1;
+
+    size_t start_page = addr >> 12;
+    if (!start_page) return -2;
+
+    int stop = 0;
+    size_t used_pages = 0;
+    size_t end_page = 0;
+
+    size_t start_index = start_page >> 5;
+    size_t start_bit = start_page & BMAP_SHIFT;
+
+    for (size_t i = start_index; i < phymm.length; i++) {
+        if (stop) break;
+
+        size_t bpos = (i == start_index ? start_bit : 0);
+
+        for (size_t j = bpos; j < BMAP_SIZE; j++) {
+            uint32_t bit = (1U << j);
+
+            if ((phymm.bitmap[i] & bit)) {
+                used_pages++;
+
+                if (used_pages < count) continue;
+
+                end_page = (i << 5) + j;
+                stop = 1;
+                break;
+            } else {
+                used_pages = 0;
+                stop = 1;
+                break;
+            }
+        }
+    }
+
+    if (!used_pages) return -2;
+    
+    for (size_t i = start_page; i <= end_page; i++)
+        pmm_bitmap_clear(phymm.bitmap, i);
+    
+    phymm.free_frames += count;
+    
+    if (phymm.current_index > start_index)
+        phymm.current_index = start_index;
+    
+    return 0;
 }

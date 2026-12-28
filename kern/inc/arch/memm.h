@@ -18,4 +18,10 @@
 
 void *cps_early_pmm_init(CPSBootInfo *info);
 
+uintptr_t cps_pmm_alloc(void);
+uintptr_t cps_pmm_alloc_ex(size_t count);
+
+int cps_pmm_free(uintptr_t addr);
+int cps_pmm_free_ex(uintptr_t addr, size_t count);
+
 #endif // CPS_MEMM_H
