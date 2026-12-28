@@ -15,19 +15,20 @@
 #include <cps/print.h>
 
 void cps_kern_main(const CPSBootInfo *info) {
+    (void)info;
     kprintf("[1.10000] CPS: Version 0.0.1-a\n");
     
-    kprintf("[1.20000] CPS: Boot Info\n");
-    cps_boot_info_dump(info);
+    // kprintf("[1.20000] CPS: Boot Info\n");
+    // cps_boot_info_dump(info);
 
-    kprintf("[1.30000] CPS: Memory Map\n");
+    // kprintf("[1.30000] CPS: Memory Map\n");
 
-    CPSMemmapIter iter = {0};
-    while (cps_memmap_next(info, &iter) == 0) {
-        const CPSMemmapEntry *memmap = cps_memmap_get(&iter);
-        if (memmap) {
-            cps_memmap_dump(memmap);
-            kprintf("-----------------------------\n");
-        }
-    }
+    // CPSMemmapIter iter = {0};
+    // while (cps_memmap_next(info, &iter) == 0) {
+    //     const CPSMemmapEntry *memmap = cps_memmap_get(&iter);
+    //     if (memmap) {
+    //         cps_memmap_dump(memmap);
+    //         kprintf("-----------------------------\n");
+    //     }
+    // }
 }

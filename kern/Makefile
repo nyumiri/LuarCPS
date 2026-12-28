@@ -12,6 +12,7 @@ C_FLAGS := \
 	-ffreestanding \
 	-fno-builtin \
 	-fno-stack-protector \
+	-mgeneral-regs-only \
 	-nostdlib \
 	-nostdlibinc \
 	-MMD \
@@ -40,6 +41,7 @@ OUT_DIR := $(ROOT_DIR)/out
 KERN_C_INC := inc
 KERN_C_SRCS := \
 	$(wildcard arch/$(ARCH)/*.c) \
+	$(wildcard arch/$(ARCH)/memm/*.c) \
 	$(wildcard boot/*.c) \
 	$(wildcard core/*.c)
 

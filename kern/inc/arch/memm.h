@@ -1,0 +1,21 @@
+/*
+ * CPS Kernel - Memory Management - x86 Family
+ * 
+ * Copyright (c) 2026, CPS Kernel Contributors.
+ * All rights reserved.
+ * 
+ * SPDX-License-Identifier: BSD-2-Clause
+ * 
+ * This software is licensed under the BSD 2-Clause License.
+ * See the LICENSE file in the root directory for details.
+ *
+ */
+
+#ifndef CPS_MEMM_H
+#define CPS_MEMM_H
+
+#include <kern/btinfo.h>
+
+void *cps_early_pmm_init(CPSBootInfo *info);
+
+#endif // CPS_MEMM_H

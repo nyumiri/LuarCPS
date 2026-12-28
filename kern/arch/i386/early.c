@@ -17,6 +17,7 @@
 #include <kern/printb.h>
 
 #include <arch/io.h>
+#include <arch/memm.h>
 
 #include <boot/mb.h>
 
@@ -92,6 +93,12 @@ void early_init(uint32_t mb_const, const uint32_t mb_addr) {
     kprintf("[0.10000] CPS: Check Boot Protocol\n");
     if (boot_protocol_check(&info, mb_const, (const void *)mb_addr) != 0) {
         kprintf("[0.15000] CPS: Panic! Unknown Boot Procotol, System Halting...\n");
+        for (;;) cps_cpu_halt();
+    }
+
+    kprintf("[0.20000] CPS: Bootstrapping PMM\n");
+    if (cps_early_pmm_init(&info) == NULL) {
+        kprintf("[0.15000] CPS: Panic! PMM cannot be initialized, System Halting...\n");
         for (;;) cps_cpu_halt();
     }
     
