@@ -10,6 +10,8 @@
 ; See the LICENSE file in the root directory for details.
 ; ----------------------------------------------------------
 
+; TODO: Fix Stack Alignment on future to respect System V ABI
+
 %macro int_noerr 1
 global _isr%1
 

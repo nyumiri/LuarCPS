@@ -27,7 +27,7 @@ CR4_PSE         equ (1 << 4)
 section .text
 
 global boot
-extern _kern_start
+extern _kern_start, _bss_start, _bss_end
 
 extern early_init
 
@@ -71,22 +71,37 @@ start:
     mov dword   [0xFFFFF000], 0
     invlpg      [0]
 
-    ; Setup Stack and Store Multiboot Info
+    ; Setup Stack
     lea         esp, [stack_start]
-    
+    xor         ebp, ebp
+
+    ; Store Multiboot V1 Information on Stack and Align Now to Respect System V ABI
+    ; (and liberate EAX and EBX from GNU dominance)
     sub         esp, 8
     push dword  ebx
     push dword  eax
 
+    ; Clear BSS Region because i dont expect good practices from the bootloader
+    lea         edi, [_bss_start]
+    
+    lea         ecx, [_bss_end]
+    sub         ecx, edi
+    shr         ecx, 2
+    
+    xor         eax, eax
+    
+    cld
+    rep         stosd
+
+    ; Finally Enter the Early Initialization Routine
     call        early_init
     add         esp, 16
 lo:
     hlt
-    jmp         lo
+    jmp         lo  ; LOL
 
 ; /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-section .bss
-align 16
+section .bss.stack nobits alloc noexec write align=0x10
 
 stack_end:
     resb        0x2000

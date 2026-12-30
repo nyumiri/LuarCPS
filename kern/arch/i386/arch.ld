@@ -34,8 +34,17 @@ SECTIONS
     . = ALIGN(0x1000);
     .bss (NOLOAD) : AT(ADDR(.bss) - _kern_offset)
     {
+        . = ALIGN(0x10);
+        KEEP(*(.bss.stack))
+
+        . = ALIGN(0x04);
+        _bss_start = .;
+        
         *(COMMON);
         *(.bss .bss*);
+
+        . = ALIGN(0x04);
+        _bss_end = .;
 
         . = ALIGN(0x1000);
         KEEP(*(.pagedir));
