@@ -24,4 +24,8 @@ uintptr_t cps_pmm_alloc_ex(size_t count);
 int cps_pmm_free(uintptr_t addr);
 int cps_pmm_free_ex(uintptr_t addr, size_t count);
 
+int cps_vmm_init(void *kern_s_end);
+int cps_vmm_map(uintptr_t virt, uintptr_t phy, uint16_t flags);
+int cps_vmm_unmap(uintptr_t virt);
+
 #endif // CPS_MEMM_H

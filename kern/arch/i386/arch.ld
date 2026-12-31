@@ -26,6 +26,9 @@ SECTIONS
     }
 
     . = ALIGN(0x1000);
+    _kern_roend = .;
+
+    . = ALIGN(0x1000);
     .data : AT(ADDR(.data) - _kern_offset)
     {
         *(.data .data*);

@@ -97,88 +97,50 @@ void early_init(uint32_t mb_const, const uint32_t mb_addr) {
     }
 
     kprintf("[0.20000] CPS: Bootstrapping PMM\n");
-    void *safe_free_addr = cps_early_pmm_init(&info);
-    if (!safe_free_addr) {
+    void *real_kern_end = cps_early_pmm_init(&info);
+    if (!real_kern_end) {
         kprintf("[0.25000] CPS: Panic! PMM cannot be initialized, System Halting...\n");
         for (;;) cps_cpu_halt();
     }
 
-    /* Testing */
-    uintptr_t address_list[4] = {0};
-
-    kprintf("[0.20000] CPS: Testing PMM -> Big Pages\n");
-
-    address_list[0] = cps_pmm_alloc_ex(4);
-    kprintf("* %d - Allocated Page at: 0x%x\n", 0, address_list[0]);
-
-    address_list[1] = cps_pmm_alloc_ex(3);
-    kprintf("* %d - Allocated Page at: 0x%x\n", 1, address_list[1]);
-
-    cps_pmm_free_ex(address_list[0], 4);
-    kprintf("* %d - Deallocated Page at: 0x%x\n", 0, address_list[0]);
-    address_list[0] = 0;
-
-    address_list[2] = cps_pmm_alloc_ex(2);
-    kprintf("* %d - Allocated Page at: 0x%x\n", 2, address_list[2]);
-
-    address_list[3] = cps_pmm_alloc_ex(2);
-    kprintf("* %d - Allocated Page at: 0x%x\n", 3, address_list[3]);
-
-    if (cps_pmm_free_ex(address_list[2], 16) < 0)
-        kprintf("* %d - Error on Dealloc Page at: 0x%x | Wrong Size\n", 2, address_list[2]);
-
-    cps_pmm_free_ex(address_list[2], 2);
-    kprintf("* %d - Deallocated Page at: 0x%x\n", 2, address_list[2]);
-    
-    cps_pmm_free_ex(address_list[3], 2);
-    kprintf("* %d - Deallocated Page at: 0x%x\n", 3, address_list[3]);
-    
-    cps_pmm_free_ex(address_list[1], 3);
-    kprintf("* %d - Deallocated Page at: 0x%x\n", 1, address_list[1]);
-
-    address_list[1] = 0;
-    address_list[2] = 0;
-    address_list[3] = 0;
-
-    address_list[0] = cps_pmm_alloc_ex(1024);
-    kprintf("* %d - Allocated Page at: 0x%x\n", 0, address_list[0]);
-
-    address_list[1] = cps_pmm_alloc_ex(1024);
-    kprintf("* %d - Allocated Page at: 0x%x\n", 1, address_list[1]);
-
-    cps_pmm_free_ex(address_list[0], 1024);
-    kprintf("* %d - Deallocated Page at: 0x%x\n", 0, address_list[0]);
-    address_list[0] = 0;
-
-    cps_pmm_free_ex(address_list[1], 1024);
-    kprintf("* %d - Deallocated Page at: 0x%x\n", 1, address_list[1]);
-    address_list[1] = 0;
-
-    kprintf("[0.20000] CPS: Testing PMM -> Atomic Pages\n");
-    
-    for (size_t i = 0; i < 3; i++) {
-        address_list[i] = cps_pmm_alloc();
-        kprintf("* %d - Allocated Page at: 0x%x\n", i, address_list[i]);
+    kprintf("[0.30000] CPS: Initializing VMM\n");
+    if (cps_vmm_init(real_kern_end) < 0) {
+        kprintf("[0.35000] CPS: Panic! VMM cannot be initialized, System Halting...\n");
+        for (;;) cps_cpu_halt();
     }
 
-    cps_pmm_free(address_list[1]);
-    kprintf("* 1 - Deallocated Page at: 0x%x\n", address_list[1]);
-    address_list[1] = 0;
+    /* Hello World Placeholder */
 
-    for (size_t i = 0; i < 4; i++) {
-        if (address_list[i] != 0) continue;
-        
-        address_list[i] = cps_pmm_alloc();
-        kprintf("* %d - Allocated Page at: 0x%x\n", i, address_list[i]);
-    }
-
-    for (size_t i = 0; i < 4; i++) {
-        if (cps_pmm_free(address_list[i]) == 0) {
-            kprintf("* %d - Deallocated Page at: 0x%x\n", i, address_list[i]);
-            address_list[i] = 0;
-        }
-    }
+    cps_vmm_map(0xC00B8000, 0xB8000, 1 | (1 << 1) | (1 << 4));
     
+    uint16_t *vga = (uint16_t *) 0xC00B8000;
+    vga[0] = (uint16_t) '[' | (uint16_t) (0x70 << 8);
+    vga[1] = (uint16_t) '0' | (uint16_t) (0x70 << 8);
+    vga[2] = (uint16_t) '.' | (uint16_t) (0x70 << 8);
+    vga[3] = (uint16_t) '3' | (uint16_t) (0x70 << 8);
+    vga[4] = (uint16_t) '5' | (uint16_t) (0x70 << 8);
+    vga[5] = (uint16_t) '0' | (uint16_t) (0x70 << 8);
+    vga[6] = (uint16_t) '0' | (uint16_t) (0x70 << 8);
+    vga[7] = (uint16_t) '0' | (uint16_t) (0x70 << 8);
+    vga[8] = (uint16_t) ']' | (uint16_t) (0x70 << 8);
+    vga[9] = (uint16_t) ' ' | (uint16_t) (0x70 << 8);
+    vga[10] = (uint16_t) 'C' | (uint16_t) (0x70 << 8);
+    vga[11] = (uint16_t) 'P' | (uint16_t) (0x70 << 8);
+    vga[12] = (uint16_t) 'S' | (uint16_t) (0x70 << 8);
+    vga[13] = (uint16_t) ':' | (uint16_t) (0x70 << 8);
+    vga[14] = (uint16_t) ' ' | (uint16_t) (0x70 << 8);
+    vga[15] = (uint16_t) 'V' | (uint16_t) (0x70 << 8);
+    vga[16] = (uint16_t) 'G' | (uint16_t) (0x70 << 8);
+    vga[17] = (uint16_t) 'A' | (uint16_t) (0x70 << 8);
+    vga[18] = (uint16_t) ' ' | (uint16_t) (0x70 << 8);
+    vga[19] = (uint16_t) 'O' | (uint16_t) (0x70 << 8);
+    vga[20] = (uint16_t) 'K' | (uint16_t) (0x70 << 8);
+    
+    for (size_t i = 0; i < 24; i++)
+        vga[21 + i] = (uint16_t) ' ' | (uint16_t) (0x70 << 8);
+
+    cps_vmm_unmap(0xC00B8000);
+
     kprintf("[1.00000] CPS: Early Boot Complete\n");
     cps_kern_main(&info);
 };
